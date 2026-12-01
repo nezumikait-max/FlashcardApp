@@ -85,6 +85,21 @@ class FloatingFlashcardService : LifecycleService(), SavedStateRegistryOwner, Vi
 
     private val isSettingsModeFlow = MutableStateFlow(false)
     private val isInAppFlow = MutableStateFlow(false)
+
+    private val darkColorScheme = darkColorScheme(
+        primary = Color(0xFF60A5FA),
+        secondary = Color(0xFF8B5CF6),
+        tertiary = Color(0xFF34D399),
+        background = Color(0xFF09090B),
+        surface = Color(0xFF0F172A),
+        onPrimary = Color.White,
+        onSecondary = Color.White,
+        onBackground = Color(0xFFF8FAFC),
+        onSurface = Color(0xFFF8FAFC),
+        onSurfaceVariant = Color(0xFF94A3B8),
+        outline = Color(0xFF1E293B)
+    )
+
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
     override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
     
@@ -280,10 +295,7 @@ class FloatingFlashcardService : LifecycleService(), SavedStateRegistryOwner, Vi
             isFocusable = true
             isFocusableInTouchMode = true
             setContent {
-                val darkTheme = isSystemInDarkTheme()
-                val colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
-                
-                MaterialTheme(colorScheme = colorScheme) {
+                MaterialTheme(colorScheme = darkColorScheme) {
                     val categories by repository.getCategories().collectAsState(initial = emptyList())
                     
                     QuickCreateCard(
@@ -359,10 +371,7 @@ class FloatingFlashcardService : LifecycleService(), SavedStateRegistryOwner, Vi
 
         composeView = ComposeView(this).apply {
             setContent {
-                val darkTheme = isSystemInDarkTheme()
-                val colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
-                
-                MaterialTheme(colorScheme = colorScheme) {
+                MaterialTheme(colorScheme = darkColorScheme) {
                     val allFlashcards by repository.getAllFlashcards().collectAsState(initial = emptyList())
                     val selectedCategory by userPreferencesRepository.selectedCategoryFlow.collectAsState(initial = null)
                     val autoCloseSeconds by userPreferencesRepository.autoCloseSecondsFlow.collectAsState(initial = 30)
@@ -438,8 +447,9 @@ fun QuickCreateCard(
             .padding(16.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
+            containerColor = Color(0xFF0F172A).copy(alpha = 0.95f)
         ),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -455,7 +465,7 @@ fun QuickCreateCard(
                     color = MaterialTheme.colorScheme.primary
                 )
                 IconButton(onClick = onClose, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Close", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                 }
             }
             
@@ -464,9 +474,16 @@ fun QuickCreateCard(
             OutlinedTextField(
                 value = question,
                 onValueChange = { question = it },
-                placeholder = { Text("Question") },
-                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Question", color = Color(0xFF94A3B8)) },
+                modifier = Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)),
                 shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
+                    focusedTextColor = Color(0xFFF8FAFC),
+                    unfocusedTextColor = Color(0xFFF8FAFC),
+                    cursorColor = MaterialTheme.colorScheme.primary
+                ),
                 textStyle = MaterialTheme.typography.bodyMedium
             )
             
@@ -475,9 +492,16 @@ fun QuickCreateCard(
             OutlinedTextField(
                 value = answer,
                 onValueChange = { answer = it },
-                placeholder = { Text("Answer") },
-                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Answer", color = Color(0xFF94A3B8)) },
+                modifier = Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)),
                 shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
+                    focusedTextColor = Color(0xFFF8FAFC),
+                    unfocusedTextColor = Color(0xFFF8FAFC),
+                    cursorColor = MaterialTheme.colorScheme.primary
+                ),
                 textStyle = MaterialTheme.typography.bodyMedium
             )
             
@@ -487,9 +511,16 @@ fun QuickCreateCard(
                 OutlinedTextField(
                     value = categoryText,
                     onValueChange = { categoryText = it; categoryExpanded = true },
-                    placeholder = { Text("Category") },
-                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Category", color = Color(0xFF94A3B8)) },
+                    modifier = Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)),
                     shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
+                        focusedTextColor = Color(0xFFF8FAFC),
+                        unfocusedTextColor = Color(0xFFF8FAFC),
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    ),
                     textStyle = MaterialTheme.typography.bodyMedium
                 )
                 
@@ -498,11 +529,13 @@ fun QuickCreateCard(
                     DropdownMenu(
                         expanded = categoryExpanded,
                         onDismissRequest = { categoryExpanded = false },
-                        modifier = Modifier.width(200.dp)
+                        modifier = Modifier
+                            .width(200.dp)
+                            .background(Color(0xFF1E293B))
                     ) {
                         filtered.forEach { cat ->
                             DropdownMenuItem(
-                                text = { Text(cat) },
+                                text = { Text(cat, color = Color.White) },
                                 onClick = { categoryText = cat; categoryExpanded = false }
                             )
                         }
@@ -515,9 +548,10 @@ fun QuickCreateCard(
             Button(
                 onClick = { if (question.isNotBlank() && answer.isNotBlank()) onSave(question, answer, categoryText) },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("SAVE CARD", fontWeight = FontWeight.Bold)
+                Text("SAVE CARD", fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
@@ -561,8 +595,8 @@ fun FloatingCard(
             modifier = Modifier
                 .size(50.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
-                .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)), CircleShape)
+                .background(Color(0xFF0F172A).copy(alpha = 0.9f))
+                .border(BorderStroke(1.5.dp, Color(0xFF60A5FA).copy(alpha = 0.6f)), CircleShape)
                 .pointerInput(Unit) {
                     detectTapGestures(onTap = { 
                         lastInteractionTime = System.currentTimeMillis()
@@ -581,7 +615,7 @@ fun FloatingCard(
             Icon(
                 imageVector = Icons.Default.FlashOn,
                 contentDescription = "Show Flashcard",
-                tint = Color.White.copy(alpha = 0.8f)
+                tint = Color(0xFF60A5FA)
             )
         }
     } else {
@@ -589,12 +623,12 @@ fun FloatingCard(
             modifier = Modifier
                 .padding(8.dp)
                 .size(cardWidth, cardHeight),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
+                containerColor = Color(0xFF0F172A).copy(alpha = 0.92f)
             ),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(
@@ -607,7 +641,7 @@ fun FloatingCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(24.dp)
-                            .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
+                            .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
                             .pointerInput(Unit) {
                                 detectDragGestures { change, dragAmount ->
                                     change.consume()
@@ -621,7 +655,8 @@ fun FloatingCard(
                         Text(
                             text = currentGroupName,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF60A5FA),
                             maxLines = 1,
                             modifier = Modifier.weight(1f)
                         )
@@ -633,7 +668,7 @@ fun FloatingCard(
                             Icon(
                                 Icons.Default.Close, 
                                 contentDescription = "Close",
-                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                tint = Color.White.copy(alpha = 0.7f),
                                 modifier = Modifier.size(12.dp)
                             )
                         }
@@ -647,7 +682,7 @@ fun FloatingCard(
                             .weight(1f)
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.05f))
+                            .background(Color(0xFF09090B).copy(alpha = 0.65f))
                             .pointerInput(flashcards.size) {
                                 detectTapGestures(
                                     onTap = { 
@@ -687,7 +722,7 @@ fun FloatingCard(
                             Text(
                                 "No cards.", 
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                color = Color(0xFF94A3B8)
                             )
                         } else {
                             val currentCard = flashcards[currentIndex % flashcards.size]
@@ -695,7 +730,8 @@ fun FloatingCard(
                                 text = if (showAnswer) currentCard.answer else currentCard.question,
                                 style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurface
+                                fontWeight = FontWeight.Medium,
+                                color = if (showAnswer) Color(0xFF60A5FA) else Color(0xFFF8FAFC)
                             )
                         }
                     }
@@ -722,7 +758,7 @@ fun FloatingCard(
                         imageVector = Icons.Default.OpenInFull,
                         contentDescription = "Resize",
                         modifier = Modifier.size(12.dp).graphicsLayer(rotationZ = 90f),
-                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                        tint = Color(0xFF60A5FA).copy(alpha = 0.7f)
                     )
                 }
             }
