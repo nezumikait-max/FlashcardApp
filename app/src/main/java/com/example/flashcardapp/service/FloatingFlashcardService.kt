@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
@@ -67,6 +68,7 @@ class FloatingFlashcardService : LifecycleService(), SavedStateRegistryOwner, Vi
 
     companion object {
         const val ACTION_SHOW_CARDS = "ACTION_SHOW_CARDS"
+        const val ACTION_STOP_CARDS = "ACTION_STOP_CARDS"
         const val ACTION_START_SIDEBAR = "ACTION_START_SIDEBAR"
         const val EXTRA_SETTINGS_MODE = "EXTRA_SETTINGS_MODE"
     }
@@ -345,9 +347,17 @@ class FloatingFlashcardService : LifecycleService(), SavedStateRegistryOwner, Vi
         
         when (intent?.action) {
             ACTION_SHOW_CARDS -> startAppearanceTimer()
+            ACTION_STOP_CARDS -> stopFloatingCards()
         }
 
         return result
+    }
+
+    private fun stopFloatingCards() {
+        appearanceJob?.cancel()
+        appearanceJob = null
+        hideFloatingCard()
+        Toast.makeText(this, "Floating cards stopped", Toast.LENGTH_SHORT).show()
     }
 
     private fun startAppearanceTimer() {
@@ -661,6 +671,24 @@ fun FloatingCard(
                             modifier = Modifier.weight(1f)
                         )
                         
+                        val context = LocalContext.current
+                        IconButton(
+                            onClick = {
+                                val intent = Intent(context, FloatingFlashcardService::class.java).apply {
+                                    action = FloatingFlashcardService.ACTION_STOP_CARDS
+                                }
+                                context.startService(intent)
+                            },
+                            modifier = Modifier.size(16.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Stop, 
+                                contentDescription = "Stop Floating Cards",
+                                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.9f),
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
                         IconButton(
                             onClick = onClose,
                             modifier = Modifier.size(16.dp)

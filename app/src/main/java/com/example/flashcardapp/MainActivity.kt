@@ -236,7 +236,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(16.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 GlassButton(
                                     onClick = {
                                         if (!Settings.canDrawOverlays(context)) {
@@ -253,7 +253,7 @@ fun SettingsScreen(
                                     onClick = {
                                         if (Settings.canDrawOverlays(context)) {
                                             val intent = Intent(context, com.example.flashcardapp.service.FloatingFlashcardService::class.java).apply {
-                                                action = "ACTION_SHOW_CARDS"
+                                                action = com.example.flashcardapp.service.FloatingFlashcardService.ACTION_SHOW_CARDS
                                             }
                                             context.startService(intent)
                                         }
@@ -262,6 +262,19 @@ fun SettingsScreen(
                                     text = "START",
                                     icon = Icons.Default.Layers,
                                     accentColor = MaterialTheme.colorScheme.secondary
+                                )
+
+                                GlassButton(
+                                    onClick = {
+                                        val intent = Intent(context, com.example.flashcardapp.service.FloatingFlashcardService::class.java).apply {
+                                            action = com.example.flashcardapp.service.FloatingFlashcardService.ACTION_STOP_CARDS
+                                        }
+                                        context.startService(intent)
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    text = "STOP",
+                                    icon = Icons.Default.Stop,
+                                    accentColor = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
@@ -617,50 +630,99 @@ fun FlashcardScreen(
                     }
                 }
 
-                // Important Start Button
+                // Important Start / Stop Floating Cards Buttons
                 item {
                     val context = LocalContext.current
-                    Button(
-                        onClick = {
-                            if (Settings.canDrawOverlays(context)) {
-                                context.startService(Intent(context, com.example.flashcardapp.service.FloatingFlashcardService::class.java))
-                            } else {
-                                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri())
-                                context.startActivity(intent)
-                            }
-                        },
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(64.dp)
                             .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                        contentPadding = PaddingValues()
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
+                        Button(
+                            onClick = {
+                                if (Settings.canDrawOverlays(context)) {
+                                    val intent = Intent(context, com.example.flashcardapp.service.FloatingFlashcardService::class.java).apply {
+                                        action = com.example.flashcardapp.service.FloatingFlashcardService.ACTION_SHOW_CARDS
+                                    }
+                                    context.startService(intent)
+                                } else {
+                                    val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri())
+                                    context.startActivity(intent)
+                                }
+                            },
                             modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.linearGradient(
-                                        colors = listOf(
-                                            MaterialTheme.colorScheme.primary,
-                                            MaterialTheme.colorScheme.secondary,
-                                            MaterialTheme.colorScheme.tertiary
-                                        )
-                                    )
-                                ),
-                            contentAlignment = Alignment.Center
+                                .weight(1f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                            contentPadding = PaddingValues()
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.FlashOn, contentDescription = null, tint = Color.White)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    "START FLOATING CARDS",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White,
-                                    letterSpacing = 1.sp
-                                )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.linearGradient(
+                                            colors = listOf(
+                                                MaterialTheme.colorScheme.primary,
+                                                MaterialTheme.colorScheme.secondary
+                                            )
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.FlashOn, contentDescription = null, tint = Color.White)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        "START CARDS",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Black,
+                                        color = Color.White,
+                                        letterSpacing = 1.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        Button(
+                            onClick = {
+                                val intent = Intent(context, com.example.flashcardapp.service.FloatingFlashcardService::class.java).apply {
+                                    action = com.example.flashcardapp.service.FloatingFlashcardService.ACTION_STOP_CARDS
+                                }
+                                context.startService(intent)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                            contentPadding = PaddingValues()
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.linearGradient(
+                                            colors = listOf(
+                                                MaterialTheme.colorScheme.error,
+                                                MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
+                                            )
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Stop, contentDescription = null, tint = Color.White)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        "STOP CARDS",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Black,
+                                        color = Color.White,
+                                        letterSpacing = 1.sp
+                                    )
+                                }
                             }
                         }
                     }
