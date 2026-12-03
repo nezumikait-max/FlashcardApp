@@ -2,6 +2,8 @@ package com.example.flashcardapp.repository
 
 import com.example.flashcardapp.data.Flashcard
 import com.example.flashcardapp.data.FlashcardDao
+import com.example.flashcardapp.data.ReviewRating
+import com.example.flashcardapp.data.ReviewIntervals
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,6 +21,15 @@ class FlashcardRepository @Inject constructor(
     suspend fun insertFlashcard(flashcard: Flashcard) {
         flashcardDao.insertFlashcard(flashcard)
     }
+
+    suspend fun updateFlashcard(flashcard: Flashcard) = flashcardDao.updateFlashcard(flashcard)
+
+    fun observeDailyReviewCards() = flashcardDao.observeDailyReviewCards()
+
+    suspend fun rateCard(cardId: Int, expectedReviewId: Long?, rating: ReviewRating, now: Long, intervals: ReviewIntervals) =
+        flashcardDao.rateCard(cardId, expectedReviewId, rating, now, intervals)
+
+    suspend fun undoReview(cardId: Int, reviewId: Long) = flashcardDao.undoReview(cardId, reviewId) > 0
 
     suspend fun moveToTrash(flashcard: Flashcard) {
         flashcardDao.moveToTrash(flashcard.id)

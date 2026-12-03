@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.example.flashcardapp.data.ReviewIntervals
+import com.example.flashcardapp.data.ReviewRating
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -20,6 +22,10 @@ class UserPreferencesRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     object PreferencesKeys {
+        val REVIEW_AGAIN = intPreferencesKey("review_again_minutes")
+        val REVIEW_HARD = intPreferencesKey("review_hard_minutes")
+        val REVIEW_EASY = intPreferencesKey("review_easy_minutes")
+        val REVIEW_GOOD = intPreferencesKey("review_good_minutes")
         val SELECTED_CATEGORY = stringPreferencesKey("selected_category")
         val AUTO_CLOSE_SECONDS = intPreferencesKey("auto_close_seconds")
         val APPEARANCE_INTERVAL_MINUTES = intPreferencesKey("appearance_interval_minutes")
@@ -28,6 +34,31 @@ class UserPreferencesRepository @Inject constructor(
         val SIDEBAR_VERTICAL_OFFSET = intPreferencesKey("sidebar_vertical_offset")
         val SIDEBAR_ENABLED = booleanPreferencesKey("sidebar_enabled")
         val SIDEBAR_OPACITY = floatPreferencesKey("sidebar_opacity")
+    }
+
+    val reviewIntervalsFlow: Flow<ReviewIntervals> by lazy {
+        context.dataStore.data.map { prefs ->
+            ReviewIntervals(
+                againMinutes = prefs[PreferencesKeys.REVIEW_AGAIN],
+                hardMinutes = prefs[PreferencesKeys.REVIEW_HARD],
+                goodMinutes = prefs[PreferencesKeys.REVIEW_GOOD],
+                easyMinutes = prefs[PreferencesKeys.REVIEW_EASY],
+            )
+        }
+    }
+
+    suspend fun saveReviewIntervals(intervals: ReviewIntervals) {
+        context.dataStore.edit { prefs ->
+            for ((rating, key) in listOf(
+                ReviewRating.AGAIN to PreferencesKeys.REVIEW_AGAIN,
+                ReviewRating.HARD to PreferencesKeys.REVIEW_HARD,
+                ReviewRating.EASY to PreferencesKeys.REVIEW_EASY,
+                ReviewRating.GOOD to PreferencesKeys.REVIEW_GOOD,
+            )) {
+                val minutes = intervals.overrideFor(rating)
+                if (minutes == null) prefs.remove(key) else prefs[key] = minutes
+            }
+        }
     }
 
     val selectedCategoryFlow: Flow<String?> = context.dataStore.data

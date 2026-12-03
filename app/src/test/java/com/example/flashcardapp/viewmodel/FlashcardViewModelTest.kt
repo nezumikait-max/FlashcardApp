@@ -105,7 +105,7 @@ class FlashcardViewModelTest {
     @Test
     fun `deleteFlashcard calls repository`() = runTest {
         val card = testCards[0]
-        viewModel.deleteFlashcard(card)
+        viewModel.deletePermanently(card)
         verify(repository).deleteFlashcard(card)
     }
 }

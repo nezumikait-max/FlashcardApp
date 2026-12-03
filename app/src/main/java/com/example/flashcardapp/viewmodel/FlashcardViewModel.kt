@@ -6,6 +6,8 @@ import com.example.flashcardapp.data.Flashcard
 import com.example.flashcardapp.repository.FlashcardRepository
 import com.example.flashcardapp.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.example.flashcardapp.data.ReviewRating
+import com.example.flashcardapp.data.ReviewIntervals
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -132,9 +134,21 @@ class FlashcardViewModel @Inject constructor(
 
     fun updateFlashcard(flashcard: Flashcard) {
         viewModelScope.launch {
-            repository.insertFlashcard(flashcard)
+            repository.updateFlashcard(flashcard)
         }
     }
+
+    val dailyReviewCards by lazy { repository.observeDailyReviewCards() }
+
+    val reviewIntervals by lazy { userPreferencesRepository.reviewIntervalsFlow }
+
+    suspend fun saveReviewIntervals(intervals: ReviewIntervals) =
+        userPreferencesRepository.saveReviewIntervals(intervals)
+
+    suspend fun rateCard(cardId: Int, previousReviewId: Long?, rating: ReviewRating, intervals: ReviewIntervals) =
+        repository.rateCard(cardId, previousReviewId, rating, System.currentTimeMillis(), intervals)
+
+    suspend fun undoReview(cardId: Int, reviewId: Long) = repository.undoReview(cardId, reviewId)
 
     fun moveToTrash(flashcard: Flashcard) {
         viewModelScope.launch {

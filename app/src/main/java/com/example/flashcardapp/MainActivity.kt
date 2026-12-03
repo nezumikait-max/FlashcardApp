@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -61,6 +62,7 @@ import dagger.hilt.android.AndroidEntryPoint
 enum class AppScreen {
     Dashboard,
     Study,
+    DailyReview,
     Settings,
     Trash
 }
@@ -109,7 +111,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             FlashcardTheme {
-                var currentScreen by remember { mutableStateOf(AppScreen.Dashboard) }
+                var currentScreen by rememberSaveable { mutableStateOf(AppScreen.Dashboard) }
                 val context = LocalContext.current
 
                 Surface(
@@ -119,10 +121,14 @@ class MainActivity : ComponentActivity() {
                     when (currentScreen) {
                         AppScreen.Dashboard -> FlashcardScreen(
                             onStartStudy = { currentScreen = AppScreen.Study },
+                            onDailyReview = { currentScreen = AppScreen.DailyReview },
                             onOpenSettings = { currentScreen = AppScreen.Settings },
                             onOpenTrash = { currentScreen = AppScreen.Trash }
                         )
                         AppScreen.Study -> StudyScreen {
+                            currentScreen = AppScreen.Dashboard
+                        }
+                        AppScreen.DailyReview -> DailyReviewScreen {
                             currentScreen = AppScreen.Dashboard
                         }
                         AppScreen.Settings -> {
@@ -225,6 +231,8 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(vertical = 16.dp)
             ) {
+                item { ReviewIntervalSettings(viewModel) }
+
                 // Overlay Permissions & Toggle
                 item {
                     GlassCard {
@@ -457,6 +465,7 @@ fun FlashcardScreen(
     viewModel: FlashcardViewModel = viewModel(),
     onOpenSettings: () -> Unit,
     onOpenTrash: () -> Unit,
+    onDailyReview: () -> Unit,
     onStartStudy: () -> Unit
 ) {
     val flashcards by viewModel.flashcards.collectAsState()
@@ -728,6 +737,15 @@ fun FlashcardScreen(
                     }
                 }
 
+                item {
+                    OutlinedButton(
+                        onClick = onDailyReview,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Daily Review")
+                    }
+                }
+
                 // Study Groups Section
                 item {
                     Text(
@@ -874,7 +892,7 @@ fun FlashcardScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = "Study", tint = Color.White, modifier = Modifier.size(32.dp))
+                Icon(Icons.Default.PlayArrow, contentDescription = "Quick Practice", tint = Color.White, modifier = Modifier.size(32.dp))
             }
         }
     }
